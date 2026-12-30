@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Shared
+  m_EditorClassIdentifier: 
+  m_GroupName: Localization-Assets-Shared
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 32d775d4a3a117443901493a4351bbf9
+  m_SerializeEntries:
+  - m_GUID: 9e53cc0d6968552498458cc1daedc984
+    m_Address: Assets/Localization_Stuf/MainMenu Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f55048744253545438d1eb4a4d1f6c49
+    m_Address: Assets/Localization_Stuf/Bobert_Texts Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: e538a0eaf99aeae40bae54e8ab8d2e84, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 396a9dbc674184e46878c2d7faebc2e9, type: 2}
+    - {fileID: 11400000, guid: f0a265efb4afc7248bac314ffd99b680, type: 2}
+    - {fileID: 11400000, guid: a25060af68310214fb3c9f3b06042b29, type: 2}

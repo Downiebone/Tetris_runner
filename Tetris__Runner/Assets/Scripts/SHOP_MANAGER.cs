@@ -72,6 +72,17 @@ public class SHOP_MANAGER : MonoBehaviour
                 GO.GetComponent<SelectedDraggable>().SetupSelectedDraggable(powers[i].player_pref_draggable, powers[i].mySprit);
             }
         }
+
+        if (PlayerPrefs.GetInt("Item_Selected_1") != 0)
+        {
+            itemToSelect = 1;
+            items[PlayerPrefs.GetInt("Item_Selected_1") - 1].transfer_my_selected(this, 1);
+        }
+        if (PlayerPrefs.GetInt("Item_Selected_2") != 0)
+        {
+            itemToSelect = 2;
+            items[PlayerPrefs.GetInt("Item_Selected_2") - 1].transfer_my_selected(this, 2);
+        }
     }
     public void UpdateMoney_Text()
     {

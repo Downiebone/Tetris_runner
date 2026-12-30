@@ -44,7 +44,7 @@ public class ColorBomb_draggable : draggable_piece
         if (!cellAtPlacedSpot.isActive) //explode early at only 1 spot, if you bomb the air
         {
             GridObj.bombTilePlayer(LastWorkingPlaceSpot + HighlightSpots[0], false); //the false means it will spawn spiral animation
-            MusicManager.Instance.play_soundeffect(place_sound, use_pitch_varying);
+            MusicManager.Instance.play_soundeffect(place_sound, 1, use_pitch_varying);
 
             //tell stuff like lasers to update
             GridObj.GridBlocksUpdate();
@@ -148,7 +148,7 @@ public class ColorBomb_draggable : draggable_piece
         //tell stuff like lasers to update
         GridObj.GridBlocksUpdate();
 
-        MusicManager.Instance.play_soundeffect(place_sound, use_pitch_varying);
+        MusicManager.Instance.play_soundeffect(place_sound, 1, use_pitch_varying);
 
         Destroy(this.gameObject);
         //instantiate bomb-effect or some thing

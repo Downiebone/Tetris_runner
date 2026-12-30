@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Bobert_Texts
+  m_EditorClassIdentifier: 
+  m_SharedTableData: {fileID: 11400000, guid: f55048744253545438d1eb4a4d1f6c49, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: b73bd5e44e9f6434285b12621cce44f8, type: 2}
+  - {fileID: 11400000, guid: dde22114bcfb14b4fad6b715ef10c9ae, type: 2}
+  - {fileID: 11400000, guid: 24f845d7b51f0c14ba689ecc548fe52a, type: 2}
+  - {fileID: 11400000, guid: 591fdaaf793ffb94595c6fc502e03a42, type: 2}
+  - {fileID: 11400000, guid: c82349366d000794f8865adb09cff6b5, type: 2}
+  - {fileID: 11400000, guid: 169149d1dcc3cf1428772b3526c41da4, type: 2}
+  - {fileID: 11400000, guid: 7c96a520e3a2f114998edc6f463d1e68, type: 2}
+  - {fileID: 11400000, guid: 534e60277e43ad94a907f8583071870c, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

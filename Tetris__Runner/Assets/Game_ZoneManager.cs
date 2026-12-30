@@ -45,6 +45,12 @@ public class Game_ZoneManager : MonoBehaviour
     private float spawnX = 0f;
     private List<GameObject> activeSegments = new List<GameObject>();
 
+    [SerializeField] private int SegmentsBeforeNewSkin = 20;
+    private int segments_passed = 0;
+    [SerializeField] private int PointsBeforeNewZone = 500;
+
+    bool LoadFirstSegment = false;
+
     void Start()
     {
         spawnX += startOffset;
@@ -62,7 +68,31 @@ public class Game_ZoneManager : MonoBehaviour
         {
             SpawnSegment();
             DeleteOldestSegment();
+
+            
+            checkGoingToNewSkin();
         }
+    }
+
+    void checkGoingToNewSkin()
+    {
+        segments_passed++;
+        if (segments_passed < SegmentsBeforeNewSkin) { return; }
+
+        //have gone past enough segments for a skin sawp
+        segments_passed = 0;
+
+        int newSkinIndex = Random.Range(0, _Zones[getIndexOfCurrentZone()].Skins.Length);
+        if(newSkinIndex == currentZoneSkinIndex) { //if we got the same as last one
+            //then add 1, or set to zero if its the last skin in the list
+            currentZoneSkinIndex = newSkinIndex == _Zones[getIndexOfCurrentZone()].Skins.Length - 1 ? 0 : currentZoneSkinIndex + 1;
+        }
+        else
+        {
+            currentZoneSkinIndex = newSkinIndex;
+        }
+
+        LoadFirstSegment = true;
     }
 
     //get the index of where in the array of zones that zone that we currently are in, are.
@@ -95,7 +125,17 @@ public class Game_ZoneManager : MonoBehaviour
 
         // Instantiate it at the current spawnX position
         Vector3 spawnPosition = new Vector3(spawnX, 1.5f, 0f);
-        GameObject newSegment = Instantiate(_Zones[zoneIndx].Skins[currentZoneSkinIndex].mySegments[randomIndex], spawnPosition, Quaternion.identity, transform);
+        GameObject newSegment;
+        if (LoadFirstSegment)
+        {
+            LoadFirstSegment = false;
+            newSegment = Instantiate(_Zones[zoneIndx].Skins[currentZoneSkinIndex].startingSegment, spawnPosition, Quaternion.identity, transform);
+        }
+        else
+        {
+            newSegment = Instantiate(_Zones[zoneIndx].Skins[currentZoneSkinIndex].mySegments[randomIndex], spawnPosition, Quaternion.identity, transform);
+        }
+        
         Tilemap segmentTile;
 
         if (newSegment.GetComponent<Tilemap>() == null)

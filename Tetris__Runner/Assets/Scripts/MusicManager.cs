@@ -22,6 +22,7 @@ public class MusicManager : MonoBehaviour
 
     private float damping_multiplier = 1.0f;
 
+    private bool fade_undampenMusic_bool = false;
     private void Awake()
     {
         if (Instance != null)
@@ -68,8 +69,13 @@ public class MusicManager : MonoBehaviour
             musicSource.volume = max_vol_toReach * damping_multiplier;
         }
     }
+    public void Fade_unDamp_music()
+    {
+        damping_multiplier = 1; //max?
+        fade_undampenMusic_bool = true;
+    }
 
-    public void play_soundeffect(AudioClip sund, bool pitchVarying = false)
+    public void play_soundeffect(AudioClip sund, float volume = 1, bool pitchVarying = false)
     {
         if (pitchVarying)
         {
@@ -80,7 +86,9 @@ public class MusicManager : MonoBehaviour
             effectsSource.pitch = 1;
         }
 
-        effectsSource.PlayOneShot(sund);
+        effectsSource.PlayOneShot(sund, volume);
+
+        effectsSource.pitch = 1;
     }
 
     float coinTimer = 0;
@@ -92,7 +100,7 @@ public class MusicManager : MonoBehaviour
 
         if(coinTimer > 0) //collected another coin within time_frame
         {
-            if (coinTimer > 0.9f) {
+            if (coinTimer > 0.95f) {
                 dontPlaySoundAgain = true;
             }
             coinsCollected_withinTime++;
@@ -120,7 +128,23 @@ public class MusicManager : MonoBehaviour
         {
             coinTimer -= Time.deltaTime;
         }
+
+        if (mid_transition) { return; } //guard
+
+        if (fade_undampenMusic_bool)
+        {
+            if(musicSource.volume >= (max_vol_toReach * damping_multiplier))
+            {
+                musicSource.volume = max_vol_toReach * damping_multiplier;
+                fade_undampenMusic_bool = false;
+            }
+            else
+            {
+                musicSource.volume += Time.deltaTime;
+            }
+        }
     }
+    
 
     public void Blip()
     {

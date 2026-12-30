@@ -210,7 +210,7 @@ public class Player_Script : MonoBehaviour
         //}
 
         
-        cameraFollow_script.ShakeStart(0.5f, 0.5f);
+        cameraFollow_script.ShakeStart(10f, 0.3f, 1f, true);
 
         im_dead = true;
         RB.gravityScale = 0;
@@ -220,13 +220,13 @@ public class Player_Script : MonoBehaviour
         {
             case KindsOFDeath.RunIntoWall:
                 playerAnimator.SetTrigger("DeathSplatNormal");
-                StartCoroutine(DeathCoroutine());
                 SplatFix();
+                StartCoroutine(DeathCoroutine());
                 break;
             case KindsOFDeath.RunIntoCorner:
                 playerAnimator.SetTrigger("DeathSplatCorner");
-                StartCoroutine(DeathCoroutine());
                 SplatFix();
+                StartCoroutine(DeathCoroutine());
                 break;
             case KindsOFDeath.Laser:
                 playerAnimator.SetTrigger("DeathMario");
@@ -238,8 +238,8 @@ public class Player_Script : MonoBehaviour
                 break;
             case KindsOFDeath.RunIntoWallAir:
                 playerAnimator.SetTrigger("DeathSplatNormal");
-                StartCoroutine(DeathCoroutine(true));
                 SplatFix();
+                StartCoroutine(DeathCoroutine(true));
                 break;
         }
     }
@@ -258,7 +258,7 @@ public class Player_Script : MonoBehaviour
             //maybe some screen shake? large explosion
             play_system.Remove_Revive();
 
-            cameraFollow_script.ShakeStart(0.8f, 0.5f);
+            cameraFollow_script.ShakeStart(10f,0.3f, 1f, true);
 
             //add some kind of aniamtion. Maybe an explosion?
 
@@ -313,7 +313,12 @@ public class Player_Script : MonoBehaviour
         {
             HaveCoinMagnet = true;
         }
-        
+
+    }
+
+    public void BeginPlayer()
+    {
+        playerAnimator.SetTrigger("Begin");
     }
 
     public void checkBodyPosForSpecials(Vector2Int BodyCellPos)
@@ -428,8 +433,9 @@ public class Player_Script : MonoBehaviour
 
         if(player_up_speed > 0)
         {
-            player_up_speed -= Time.deltaTime * 9.82f * 3;
-        }else if (gravity_modifier != 1 && was_upping == true)
+            player_up_speed -= Time.deltaTime * 9.82f * 3 * player_multiplier;
+        }
+        else if (gravity_modifier != 1 && was_upping == true)
         {
             //start falling
 
@@ -437,7 +443,7 @@ public class Player_Script : MonoBehaviour
 
             gravity_modifier = 1;
             RB.velocity = new Vector2(0, 0);
-            RB.gravityScale = gravity_modifier * player_multiplier;
+            RB.gravityScale = gravity_modifier * Mathf.Pow(player_multiplier, 2);
             //blast_speed_multiplier = 1;
         }
     }
@@ -520,7 +526,7 @@ public class Player_Script : MonoBehaviour
             }
             else
             {
-                transform.Translate(Vector2.up * player_up_speed * Time.deltaTime);
+                transform.Translate(Vector2.up * player_up_speed * Time.deltaTime * player_multiplier);
             }
         }
 

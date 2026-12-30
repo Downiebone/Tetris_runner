@@ -1751,7 +1751,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190335
-  m_fontColor: {r: 1, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 0, b: 0, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14402,7 +14402,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190335
-  m_fontColor: {r: 1, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 0, b: 0, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -18335,7 +18335,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 980864681}
   m_Direction: 2
   m_Value: 0.9999697
-  m_Size: 0.73569256
+  m_Size: 0.7356927
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:

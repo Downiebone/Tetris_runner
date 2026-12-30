@@ -34,7 +34,7 @@ public class level_play_system : MonoBehaviour
     [SerializeField] private GameObject end_of_level_screen;
 
     [SerializeField] private TMP_Text revive_text;
-    private int Number_Of_Revives = 1;
+    [SerializeField] private int Number_Of_Revives = 1;
     public bool has_revives()
     {
         return Number_Of_Revives > 0;

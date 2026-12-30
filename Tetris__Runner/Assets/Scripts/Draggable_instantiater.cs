@@ -203,6 +203,11 @@ public class Draggable_instantiater : MonoBehaviour
 
         X_PieceLenght = (PosX.localPosition.x - NegX.localPosition.x) / (NumberOfDraggables_N - 1);
 
+        StartDraggableInstantiater();
+    }
+
+    public void StartDraggableInstantiater()
+    {
         spawn_all_draggables();
     }
 

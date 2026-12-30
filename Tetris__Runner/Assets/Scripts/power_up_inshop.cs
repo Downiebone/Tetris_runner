@@ -105,7 +105,7 @@ public class power_up_inshop : MonoBehaviour
 
             updateVisuals();
 
-            leave_enter_state();
+            select_me();
         }
     }
     public void select_me()

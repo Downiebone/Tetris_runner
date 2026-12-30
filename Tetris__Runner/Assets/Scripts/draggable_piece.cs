@@ -74,6 +74,7 @@ public class draggable_piece : MonoBehaviour
             GO.transform.localPosition = (Vector2)HighlightSpots[i];
             renderers[i].color = GridObj.GainColorFromIndex(ColorIndex);
             renderers[i].sortingLayerName = "Floating";
+            renderers[i].sortingOrder = -1;
         }
     }
 
@@ -124,6 +125,7 @@ public class draggable_piece : MonoBehaviour
             Color tmp = rend.color;
             tmp.a = hovering_Visibility;
             rend.color = tmp;
+            rend.sortingOrder = 1024; //over everything while holding them
         }
 
         transform.localScale = new Vector3(floating_scale, floating_scale, 1);
@@ -154,6 +156,7 @@ public class draggable_piece : MonoBehaviour
             Color tmp = rend.color;
             tmp.a = 1f;
             rend.color = tmp;
+            rend.sortingOrder = -1; //normal sorting layer
         }
 
         if (to_far_to_place == false) //meaning it is close enough
@@ -429,7 +432,7 @@ public class draggable_piece : MonoBehaviour
             player_pos.gameObject.GetComponent<Player_Script>().PlaceBlockOnPlayer();
         }
 
-        MusicManager.Instance.play_soundeffect(place_sound, use_pitch_varying);
+        MusicManager.Instance.play_soundeffect(place_sound, 1, use_pitch_varying);
 
         CameraObj.RemoveDraggable_atIndex(myDraggableIndex);
 

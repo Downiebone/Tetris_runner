@@ -29,7 +29,7 @@ public class TransformationManager : MonoBehaviour
 
     public void Spawn_TransformationObject(Vector3 spawnPos)
     {
-        Debug.Log("SPAWNED TRANS");
+        //Debug.Log("SPAWNED TRANS");
 
         SpawnTransformationObject.GetComponent<SpriteRenderer>().enabled = true;
 
@@ -40,7 +40,7 @@ public class TransformationManager : MonoBehaviour
 
     private void Collect_TransformationObject()
     {
-        Debug.Log("COLLECTED TRANS");
+        //Debug.Log("COLLECTED TRANS");
 
         PlayerPrefs.SetInt("Diamonds", PlayerPrefs.GetInt("Diamonds") + 1);
 
@@ -62,7 +62,7 @@ public class TransformationManager : MonoBehaviour
     }
     private void MissToCollect_TransformationObject()
     {
-        Debug.Log("MISSED TRANS");
+        //Debug.Log("MISSED TRANS");
 
         TransformationSpawn_IsSpawned = false;
 

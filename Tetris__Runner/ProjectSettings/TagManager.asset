@@ -33,7 +33,7 @@ TagManager:
   - FloatingButton
   - PowerUp
   - 
-  - 
+  - LitLaser
   - 
   - 
   - 
@@ -68,4 +68,7 @@ TagManager:
     locked: 0
   - name: Floating
     uniqueID: 806963649
+    locked: 0
+  - name: LitLaser
+    uniqueID: 3516117537
     locked: 0

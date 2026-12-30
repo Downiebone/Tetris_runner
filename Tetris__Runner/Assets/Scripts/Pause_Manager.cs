@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public class Pause_Manager : MonoBehaviour
 {
 
-    public static bool GAME_IS_PAUSED = false;
+    public static bool GAME_IS_PAUSED = true;
 
     [SerializeField] private GameObject UI_pause_menu;
     [SerializeField] private level_play_system play_System;
@@ -31,6 +31,14 @@ public class Pause_Manager : MonoBehaviour
         }
 
         UI_pause_menu.SetActive(GAME_IS_PAUSED);
+    }
+    public void unPauseGame_noMenu()
+    {
+        GAME_IS_PAUSED = false;
+    }
+    public void PauseGame_noMenu()
+    {
+        GAME_IS_PAUSED = true;
     }
     public void Pause_Game_without_menu()
     {

@@ -67,7 +67,7 @@ public class Bomb_draggable : draggable_piece
         //tell stuff like lasers to update
         GridObj.GridBlocksUpdate();
 
-        MusicManager.Instance.play_soundeffect(place_sound, use_pitch_varying);
+        MusicManager.Instance.play_soundeffect(place_sound, 1, use_pitch_varying);
 
         Destroy(this.gameObject);
         //instantiate bomb-effect or some thing

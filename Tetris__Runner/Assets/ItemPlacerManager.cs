@@ -11,12 +11,30 @@ public class ItemPlacerManager : MonoBehaviour
     [SerializeField] private CellarAlienBehavior cellAlien;
 
     public CellarPlacableObj[] PlacableObj;
+    public CellarPlacableObj[] PlacableObj_wallpapers;
+    public CellarPlacableObj[] PlacableObj_lights;
+    public CellarPlacableObj[] PlacableObj_misc;
     private List<CellarPlacableObj> ItemsPlacedInWorld = new List<CellarPlacableObj>();
 
     public GameObject UI_PreviewButtons;
+    [Header("Scroll views")]
     public GameObject UI_PlacableCellarItem;
+    public GameObject UI_PlacableCellarItem_wallpapers;
+    public GameObject UI_PlacableCellarItem_lights;
+    public GameObject UI_PlacableCellarItem_misc;
+    private GameObject UI_lastSelectedScroll_area;
+    [Space]
+    public GameObject UI_Categories_Main_Part;
+    public GameObject UI_Categories_PlacablesPart;
+    public GameObject UI_Categories_AreasPart;
+    [Space]
     public GameObject UI_MenuStart;
+    [Space]
     public Transform UI_CellarItemsHolder;
+    public Transform UI_CellarItemsHolder_wallpaper;
+    public Transform UI_CellarItemsHolder_lights;
+    public Transform UI_CellarItemsHolder_misc;
+    [Space]
     public GameObject UI_cellarItem_Prefab;
     public CanvasGroup PreviewCanvasGroup;
     public GameObject PreviewButton;
@@ -36,7 +54,6 @@ public class ItemPlacerManager : MonoBehaviour
     public TMP_Text diamonds_Text;
 
     Camera main_cam;
-    private bool Placable_FaceDirection_trueIsRight = true;
     private bool PreviewingItem = false;
     private bool CanPlacePreviewItem = false;
     private Vector2 MovingToPosition;
@@ -82,9 +99,13 @@ public class ItemPlacerManager : MonoBehaviour
         return (HaslightSource && hasSittable) == true;
     }
 
+    private Vector2 touch_offset;
+
     void Start()
     {
-        DiamondAmmount = PlayerPrefs.GetInt("Diamonds");
+        touch_offset = new Vector2(PlayerPrefs.GetFloat("X_off"), PlayerPrefs.GetFloat("Y_off"));
+
+        DiamondAmmount = PlayerPrefs.GetInt("Diamonds") + 256;
         updateDiamondTextUI();
 
         main_cam = Camera.main;
@@ -109,9 +130,16 @@ public class ItemPlacerManager : MonoBehaviour
 
     private void fillBoughtItems_FromPlayerprefs()
     {
-        for (int i = 0; i < PlacableObj.Length; i++)
+        PlaceListItems(PlacableObj);
+        PlaceListItems(PlacableObj_wallpapers);
+        PlaceListItems(PlacableObj_lights);
+        PlaceListItems(PlacableObj_misc);
+    }
+    void PlaceListItems(CellarPlacableObj[] objects)
+    {
+        for (int i = 0; i < objects.Length; i++)
         {
-            string I_playerprefNem = PlacableObj[i].getPlayerPrefName();
+            string I_playerprefNem = objects[i].getPlayerPrefName();
             int ammountOfThisItem = PlayerPrefs.GetInt(I_playerprefNem);
 
             for (int x = 0; x < ammountOfThisItem; x++)
@@ -119,8 +147,11 @@ public class ItemPlacerManager : MonoBehaviour
                 float itemX = PlayerPrefs.GetFloat(I_playerprefNem + "_x" + "_" + (x + 1).ToString());
                 float itemY = PlayerPrefs.GetFloat(I_playerprefNem + "_y" + "_" + (x + 1).ToString());
 
-                Instantiate(PlacableObj[i].PrefabToUse, new Vector3(itemX, itemY, 0), Quaternion.identity);
-                ItemsPlacedInWorld.Add(PlacableObj[i]);
+                bool isFlip = PlayerPrefs.GetInt(I_playerprefNem + "_Rot") == 0? false : true; //0 false, 1 true
+
+                GameObject GO = Instantiate(objects[i].PrefabToUse, new Vector3(itemX, itemY, 0), Quaternion.identity);
+                GO.transform.localScale = new Vector3(isFlip==true?-1 : 1, 1,0); //do flipping
+                ItemsPlacedInWorld.Add(objects[i]);
             }
         }
     }
@@ -132,19 +163,91 @@ public class ItemPlacerManager : MonoBehaviour
             GameObject GO = Instantiate(UI_cellarItem_Prefab, Vector3.zero, Quaternion.identity, UI_CellarItemsHolder);
             GO.GetComponent<cellarUIPlacableOjb>().SetupObject(PlacableObj[i], this);
         }
+        for (int i = 0; i < PlacableObj_wallpapers.Length; i++)
+        {
+            GameObject GO = Instantiate(UI_cellarItem_Prefab, Vector3.zero, Quaternion.identity, UI_CellarItemsHolder_wallpaper);
+            GO.GetComponent<cellarUIPlacableOjb>().SetupObject(PlacableObj_wallpapers[i], this);
+        }
+        for (int i = 0; i < PlacableObj_lights.Length; i++)
+        {
+            GameObject GO = Instantiate(UI_cellarItem_Prefab, Vector3.zero, Quaternion.identity, UI_CellarItemsHolder_lights);
+            GO.GetComponent<cellarUIPlacableOjb>().SetupObject(PlacableObj_lights[i], this);
+        }
+        for (int i = 0; i < PlacableObj_misc.Length; i++)
+        {
+            GameObject GO = Instantiate(UI_cellarItem_Prefab, Vector3.zero, Quaternion.identity, UI_CellarItemsHolder_misc);
+            GO.GetComponent<cellarUIPlacableOjb>().SetupObject(PlacableObj_misc[i], this);
+        }
+    }
+
+    void HoldDown_placingObject(Vector2 clicking_or_touching_point)
+    {
+        HighlightPortion.transform.position = clicking_or_touching_point;
+
+        if (boundsManager[0].IsObjectInBounds(clicking_or_touching_point, currentlyPreviewedCellarObj))
+        {
+
+            HighlightObjectSpriterend_Box.color = Color.green;
+            CanPlacePreviewItem = true;
+
+            if (currentlyPreviewedCellarObj.KindaObject == CellarPlacableObj.ObjectType.PlacableOnFloor)
+            {
+                float moveDownDistance = boundsManager[0].GetDistanceToMoveDownGroundObj(clicking_or_touching_point, currentlyPreviewedCellarObj);
+                MovingToPosition = new Vector2(clicking_or_touching_point.x, clicking_or_touching_point.y - moveDownDistance);
+                //HighlightPortion_visuals.transform.position = new Vector2(worldPosition.x, worldPosition.y - moveDownDistance);
+                //HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, new Vector2(worldPosition.x, worldPosition.y - moveDownDistance), smoothSpeed * Time.deltaTime);
+            }
+            if (currentlyPreviewedCellarObj.KindaObject == CellarPlacableObj.ObjectType.PlacableOnCeiling)
+            {
+                float moveUpDistance = boundsManager[0].GetDistanceToMoveUpCeilingObj(clicking_or_touching_point, currentlyPreviewedCellarObj);
+                MovingToPosition = new Vector2(clicking_or_touching_point.x, clicking_or_touching_point.y + moveUpDistance);
+                //HighlightPortion_visuals.transform.position = new Vector2(worldPosition.x, worldPosition.y - moveDownDistance);
+                //HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, new Vector2(worldPosition.x, worldPosition.y - moveDownDistance), smoothSpeed * Time.deltaTime);
+            }
+
+        }
+        else
+        {
+            HighlightObjectSpriterend_Box.color = Color.red;
+            CanPlacePreviewItem = false;
+
+            //HighlightPortion_visuals.transform.position = worldPosition;
+            HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, clicking_or_touching_point, smoothSpeed * Time.deltaTime);
+        }
     }
 
     void LateUpdate()
     {
         if(PreviewingItem == false) { return; }
-        if (UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return; //return if we click on UI
         if(PrieviewingItemUI == true) { return; } //cant move around item while previewing it
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (Input.touchCount <= 0) { return; }
 
-#if UNITY_EDITOR
+        Touch touch_0 = Input.GetTouch(0);
 
+        if (touch_0.phase == TouchPhase.Began && EventSystem.current.IsPointerOverGameObject(touch_0.fingerId))
+        {
+            return;
+        }
+
+        Vector2 worldPosition = main_cam.ScreenToWorldPoint(touch_0.position) + (Vector3)touch_offset;
+
+        if (CanPlacePreviewItem)
+        {
+            HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, MovingToPosition, smoothSpeed * Time.deltaTime);
+        }
+
+        if (touch_0.phase == TouchPhase.Moved || touch_0.phase == TouchPhase.Stationary)
+        {
+            HoldDown_placingObject(worldPosition);
+        }
+#else
+        if (UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return; //return if we click on UI
 
         Vector2 screenPosition = new Vector2(Input.mousePosition.x, Input.mousePosition.y);
-        Vector2 worldPosition = main_cam.ScreenToWorldPoint(screenPosition);
+        Vector2 worldPosition = main_cam.ScreenToWorldPoint(screenPosition) + (Vector3)touch_offset;
+
+        worldPosition = new Vector2(Mathf.Round(worldPosition.x * 16) / 16, Mathf.Round(worldPosition.y * 16) / 16);
 
         if (CanPlacePreviewItem)
         {
@@ -153,38 +256,7 @@ public class ItemPlacerManager : MonoBehaviour
 
         if (Input.GetKey(KeyCode.Mouse0))
         {
-            HighlightPortion.transform.position = worldPosition;
-
-            if (boundsManager[0].IsObjectInBounds(worldPosition, currentlyPreviewedCellarObj))
-            {
-
-                HighlightObjectSpriterend_Box.color = Color.green;
-                CanPlacePreviewItem = true;
-
-                if (currentlyPreviewedCellarObj.KindaObject == CellarPlacableObj.ObjectType.PlacableOnFloor)
-                {
-                    float moveDownDistance = boundsManager[0].GetDistanceToMoveDownGroundObj(worldPosition, currentlyPreviewedCellarObj);
-                    MovingToPosition = new Vector2(worldPosition.x, worldPosition.y - moveDownDistance);
-                    //HighlightPortion_visuals.transform.position = new Vector2(worldPosition.x, worldPosition.y - moveDownDistance);
-                    //HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, new Vector2(worldPosition.x, worldPosition.y - moveDownDistance), smoothSpeed * Time.deltaTime);
-                }
-                if (currentlyPreviewedCellarObj.KindaObject == CellarPlacableObj.ObjectType.PlacableOnCeiling)
-                {
-                    float moveUpDistance = boundsManager[0].GetDistanceToMoveUpCeilingObj(worldPosition, currentlyPreviewedCellarObj);
-                    MovingToPosition = new Vector2(worldPosition.x, worldPosition.y + moveUpDistance);
-                    //HighlightPortion_visuals.transform.position = new Vector2(worldPosition.x, worldPosition.y - moveDownDistance);
-                    //HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, new Vector2(worldPosition.x, worldPosition.y - moveDownDistance), smoothSpeed * Time.deltaTime);
-                }
-
-            }
-            else
-            {
-                HighlightObjectSpriterend_Box.color = Color.red;
-                CanPlacePreviewItem = false;
-
-                //HighlightPortion_visuals.transform.position = worldPosition;
-                HighlightPortion_visuals.transform.position = Vector3.Lerp(HighlightPortion_visuals.transform.position, worldPosition, smoothSpeed * Time.deltaTime);
-            }
+            HoldDown_placingObject(worldPosition);
         }
         if (Input.GetKeyUp(KeyCode.Mouse0))
         {
@@ -193,6 +265,15 @@ public class ItemPlacerManager : MonoBehaviour
 #endif
     }
 
+    public RectTransform flipButtonHolder;
+    bool PreviewItem_IsFlipped = false;
+    public void FlipPreviewItem()
+    {
+        PreviewItem_IsFlipped = !PreviewItem_IsFlipped;
+        flipButtonHolder.localScale = new Vector3((PreviewItem_IsFlipped == false) ? 1 : -1, 1,0);
+
+        HighlightObjectSpriterend.flipX = PreviewItem_IsFlipped;
+    }
     public void testPreviewItem_Toggle()
     {
         PrieviewingItemUI = !PrieviewingItemUI;
@@ -205,7 +286,6 @@ public class ItemPlacerManager : MonoBehaviour
         {
             endPreview();
         }
-        
     }
     private void startpreview()
     {
@@ -255,14 +335,18 @@ public class ItemPlacerManager : MonoBehaviour
 
         PlayerPrefs.SetFloat(playerPrefName + "_x" + "_" + newAmmount, HighlightPortion_visuals.transform.position.x);
         PlayerPrefs.SetFloat(playerPrefName + "_y" + "_" + newAmmount, HighlightPortion_visuals.transform.position.y);
+        PlayerPrefs.SetInt(playerPrefName + "_Rot", PreviewItem_IsFlipped == false? 0 : 1);
 
         //spawn actual object
         GameObject GO = Instantiate(currentlyPreviewedCellarObj.PrefabToUse, HighlightPortion_visuals.transform.position, Quaternion.identity);
         ItemsPlacedInWorld.Add(currentlyPreviewedCellarObj); // add to list that knows of all spawned items
 
-        if(currentlyPreviewedCellarObj.Objects_properties == CellarPlacableObj.ObjectProperties.Sittable)
+        GO.transform.localScale = new Vector3(PreviewItem_IsFlipped == true ? -1 : 1, 1, 0); //do flipping
+
+        if (currentlyPreviewedCellarObj.Objects_properties == CellarPlacableObj.ObjectProperties.Sittable)
         {
-            GO.GetComponent<CellarSitObj>().FacingRight = Placable_FaceDirection_trueIsRight;
+            //right now default is that items face right. So when flipped is false itws facing right
+            GO.GetComponent<CellarSitObj>().FacingRight = !PreviewItem_IsFlipped;
         }
 
         PreviewingItem = false;
@@ -280,7 +364,7 @@ public class ItemPlacerManager : MonoBehaviour
         HighlightPortion_visuals.transform.localPosition = Vector2.zero;
 
         UI_PreviewButtons.SetActive(false);
-        UI_PlacableCellarItem.SetActive(true);
+        UI_lastSelectedScroll_area.SetActive(true);
 
         //tell alien we placed a block
         cellAlien.PlacedItemCall();
@@ -318,12 +402,17 @@ public class ItemPlacerManager : MonoBehaviour
         HighlightPortion_visuals.transform.localPosition = Vector2.zero;
 
         UI_PreviewButtons.SetActive(false);
-        UI_PlacableCellarItem.SetActive(true);
+        UI_lastSelectedScroll_area.SetActive(true); //scroll view
     }
 
     //when you first click an item in the shop
     public void startPreivewItem(CellarPlacableObj itemToPreview)
     {
+        //reset flipping
+        PreviewItem_IsFlipped = false;
+        flipButtonHolder.localScale = new Vector3(1,1,0);
+        HighlightObjectSpriterend.flipX = false;
+
         HighlightObjectSpriterend.sprite = itemToPreview.SpriteAndVariance[0]; //change to accomidate varriance later
 
         currentlyPreviewedCellarObj = itemToPreview;
@@ -343,7 +432,7 @@ public class ItemPlacerManager : MonoBehaviour
         PreviewPriceImage.sprite = itemToPreview.SpriteAndVariance[0]; //change to accomidate varriance later
 
         UI_PreviewButtons.SetActive(true);
-        UI_PlacableCellarItem.SetActive(false);
+        UI_lastSelectedScroll_area.SetActive(false); //scroll view
     }
 
     private void setGreenPreviewBoxSize(CellarPlacableObj.ObjectSize newSize)
@@ -370,15 +459,33 @@ public class ItemPlacerManager : MonoBehaviour
         VisualsForAltering_previewBoxSize.transform.localScale = new Vector3(newSizeToSet, newSizeToSet, 1);
     }
 
-    public void OpenPurchaseItems()
+    public void OpenCategoriesMenu()
     {
         UI_MenuStart.SetActive(false);
-        UI_PlacableCellarItem.SetActive(true);
+        UI_Categories_Main_Part.SetActive(true);
+    }
+    public void backToCategories()
+    {
+        UI_Categories_Main_Part.SetActive(true); //back to main part
+
+        UI_PlacableCellarItem.SetActive(false);
+        UI_PlacableCellarItem_wallpapers.SetActive(false);
+        UI_PlacableCellarItem_lights.SetActive(false);
+        UI_PlacableCellarItem_misc.SetActive(false);
     }
     public void backToStartMenu()
     {
         UI_MenuStart.SetActive(true);
-        UI_PlacableCellarItem.SetActive(false);
+
+        UI_Categories_Main_Part.SetActive(false);
+    }
+
+    public void OpenScrollViewItems(GameObject whichView)
+    {
+        whichView.SetActive(true); //open scroll
+        UI_Categories_Main_Part.SetActive(false); //close categories
+
+        UI_lastSelectedScroll_area = whichView;
     }
 
     [SerializeField] private Animator UI_Fade_Animator;

@@ -17,4 +17,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Cellar.unity
     guid: 29fbd09b93110664bae9736084b5e930
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 0602ccbc6695fce4ba8dea1c736b805d, type: 2}
+    com.unity.localization.settings: {fileID: 11400000, guid: 512a304dd2b02af46b1a3b5a85168dee, type: 2}

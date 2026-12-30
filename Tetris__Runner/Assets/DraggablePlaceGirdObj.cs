@@ -156,7 +156,7 @@ public class DraggablePlaceGridObj : draggable_piece
 
         updatedCell.BasicBlockScript.PlacedBlock(LastWorkingPlaceSpot, 0, true, prefab_to_spawn);
 
-        MusicManager.Instance.play_soundeffect(place_sound, use_pitch_varying);
+        MusicManager.Instance.play_soundeffect(place_sound, 1, use_pitch_varying);
 
         CameraObj.RemoveDraggable_atIndex(myDraggableIndex);
 
